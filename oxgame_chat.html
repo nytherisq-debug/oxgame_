@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OX Game 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --pink:#ff6b9d; --purple:#c44dff; --blue:#4dc8ff;
+  --dark:#0d0d1a; --card:#161628; --border:rgba(255,107,157,0.25);
+}
+body {
+  background:var(--dark); font-family:'Quicksand',sans-serif;
+  min-height:100vh; color:white; overflow-x:hidden;
+}
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse at 20% 20%,rgba(196,77,255,0.12) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 80%,rgba(255,107,157,0.12) 0%,transparent 50%);
+}
+
+/* Layout */
+.app { position:relative; z-index:1; max-width:480px; margin:0 auto; padding:16px; min-height:100vh; display:flex; flex-direction:column; }
+
+/* Title */
+.title { font-family:'Pacifico',cursive; font-size:2rem; text-align:center;
+  background:linear-gradient(135deg,var(--pink),var(--purple),var(--blue));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  filter:drop-shadow(0 0 20px rgba(255,107,157,0.4)); margin-bottom:4px; }
+.subtitle { text-align:center; color:rgba(255,255,255,0.35); font-size:0.8rem; margin-bottom:20px; letter-spacing:1px; }
+
+/* Card */
+.card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:20px; margin-bottom:14px; box-shadow:0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04); }
+
+/* Inputs */
+.label { display:block; font-size:0.75rem; color:var(--pink); margin-bottom:6px; letter-spacing:1px; text-transform:uppercase; }
+input[type=text] {
+  width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,107,157,0.25);
+  border-radius:12px; padding:12px 16px; color:white; font-family:'Quicksand',sans-serif;
+  font-size:0.95rem; outline:none; transition:all 0.3s; margin-bottom:10px;
+}
+input[type=text]:focus { border-color:var(--pink); background:rgba(255,107,157,0.07); box-shadow:0 0 0 3px rgba(255,107,157,0.12); }
+input::placeholder { color:rgba(255,255,255,0.2); }
+
+/* Buttons */
+.btn { width:100%; padding:13px; border:none; border-radius:13px; font-family:'Quicksand',sans-serif;
+  font-size:0.95rem; font-weight:700; cursor:pointer; transition:all 0.25s; }
+.btn:active { transform:scale(0.97); }
+.btn-pink { background:linear-gradient(135deg,var(--pink),var(--purple)); color:white; box-shadow:0 4px 20px rgba(255,107,157,0.35); margin-bottom:8px; }
+.btn-blue { background:rgba(77,200,255,0.12); color:var(--blue); border:1px solid rgba(77,200,255,0.25); }
+.btn-outline { background:rgba(255,107,157,0.1); color:var(--pink); border:1px solid rgba(255,107,157,0.3); }
+.btn:hover { opacity:0.88; }
+
+.divider { display:flex; align-items:center; gap:10px; margin:12px 0; color:rgba(255,255,255,0.18); font-size:0.78rem; }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:rgba(255,255,255,0.08); }
+
+/* Room badge */
+.room-badge { background:linear-gradient(135deg,rgba(255,107,157,0.1),rgba(196,77,255,0.1)); border:1px solid rgba(255,107,157,0.25); border-radius:12px; padding:12px; text-align:center; margin-bottom:14px; }
+.room-label { font-size:0.7rem; color:rgba(255,255,255,0.35); margin-bottom:3px; }
+.room-code { font-size:1.9rem; font-weight:700; letter-spacing:6px; color:var(--pink); font-family:monospace; }
+.copy-btn { background:rgba(255,107,157,0.12); border:1px solid rgba(255,107,157,0.25); color:var(--pink); padding:5px 14px; border-radius:8px; cursor:pointer; font-size:0.78rem; font-family:'Quicksand',sans-serif; font-weight:600; transition:all 0.2s; margin-top:6px; }
+.share-url { font-size:0.7rem; color:rgba(255,255,255,0.35); word-break:break-all; margin-top:8px; padding:8px; background:rgba(255,255,255,0.03); border-radius:8px; border:1px dashed rgba(255,107,157,0.2); }
+
+/* Status */
+.status { text-align:center; padding:9px 12px; border-radius:10px; font-size:0.85rem; font-weight:600; margin-bottom:14px; transition:all 0.3s; }
+.s-wait { background:rgba(255,200,0,0.08); color:#ffc800; border:1px solid rgba(255,200,0,0.18); }
+.s-yours { background:rgba(255,107,157,0.1); color:var(--pink); border:1px solid rgba(255,107,157,0.2); animation:pulse 1.5s ease-in-out infinite; }
+.s-theirs { background:rgba(77,200,255,0.08); color:var(--blue); border:1px solid rgba(77,200,255,0.18); }
+.s-win { background:rgba(100,255,150,0.08); color:#64ff96; border:1px solid rgba(100,255,150,0.2); }
+.s-lose { background:rgba(255,100,100,0.08); color:#ff6464; border:1px solid rgba(255,100,100,0.2); }
+.s-draw { background:rgba(200,200,200,0.07); color:#bbb; border:1px solid rgba(200,200,200,0.18); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.65} }
+
+/* Players */
+.players { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.player { text-align:center; flex:1; }
+.avatar { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin:0 auto 5px; border:2px solid transparent; transition:all 0.3s; }
+.px .avatar { background:rgba(255,107,157,0.12); border-color:rgba(255,107,157,0.3); }
+.po .avatar { background:rgba(77,200,255,0.12); border-color:rgba(77,200,255,0.3); }
+.active-p.px .avatar { border-color:var(--pink); box-shadow:0 0 18px rgba(255,107,157,0.45); }
+.active-p.po .avatar { border-color:var(--blue); box-shadow:0 0 18px rgba(77,200,255,0.45); }
+.pname { font-size:0.82rem; font-weight:600; color:rgba(255,255,255,0.65); }
+.psym { font-size:0.72rem; margin-top:2px; }
+.px .psym { color:var(--pink); }
+.po .psym { color:var(--blue); }
+.vs { font-size:1.1rem; font-weight:700; color:rgba(255,255,255,0.18); }
+
+/* Scores */
+.scores { display:flex; gap:7px; margin-bottom:14px; }
+.sc { flex:1; text-align:center; padding:7px; border-radius:9px; font-size:0.72rem; }
+.sc.x { background:rgba(255,107,157,0.1); color:var(--pink); }
+.sc.o { background:rgba(77,200,255,0.1); color:var(--blue); }
+.sc.d { background:rgba(200,200,200,0.07); color:rgba(255,255,255,0.35); }
+.scn { font-size:1.3rem; font-weight:700; display:block; }
+
+/* Board */
+.board { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:14px; }
+.cell { aspect-ratio:1; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:2.2rem; cursor:pointer; transition:all 0.22s; }
+.cell:hover:not(.taken) { background:rgba(255,107,157,0.07); border-color:rgba(255,107,157,0.28); transform:scale(1.04); }
+.cell.xc { background:rgba(255,107,157,0.08); border-color:rgba(255,107,157,0.28); }
+.cell.oc { background:rgba(77,200,255,0.08); border-color:rgba(77,200,255,0.28); }
+.cell.wc { animation:winpop 0.5s ease forwards; }
+@keyframes winpop { 0%{transform:scale(1)} 50%{transform:scale(1.1)} 100%{transform:scale(1.05); box-shadow:0 0 18px rgba(100,255,150,0.35); border-color:rgba(100,255,150,0.45); background:rgba(100,255,150,0.1); } }
+.mark { animation:popin 0.28s cubic-bezier(0.175,0.885,0.32,1.275); }
+@keyframes popin { 0%{transform:scale(0) rotate(-180deg);opacity:0} 100%{transform:scale(1) rotate(0);opacity:1} }
+
+/* ── CHAT ── */
+.chat-wrap { display:flex; flex-direction:column; flex:1; }
+.chat-title { font-size:0.85rem; font-weight:700; color:rgba(255,255,255,0.5); margin-bottom:10px; letter-spacing:1px; text-transform:uppercase; display:flex; align-items:center; gap:6px; }
+.chat-dot { width:7px; height:7px; border-radius:50%; background:var(--pink); animation:pulse 1.5s infinite; }
+.messages { height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:4px 0; margin-bottom:12px; }
+.messages::-webkit-scrollbar { width:3px; }
+.messages::-webkit-scrollbar-track { background:transparent; }
+.messages::-webkit-scrollbar-thumb { background:rgba(255,107,157,0.3); border-radius:99px; }
+.msg { max-width:78%; padding:8px 12px; border-radius:14px; font-size:0.85rem; line-height:1.4; word-break:break-word; }
+.msg.mine { align-self:flex-end; background:linear-gradient(135deg,rgba(255,107,157,0.25),rgba(196,77,255,0.2)); border:1px solid rgba(255,107,157,0.25); border-bottom-right-radius:4px; }
+.msg.theirs { align-self:flex-start; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.09); border-bottom-left-radius:4px; }
+.msg.sys { align-self:center; background:transparent; color:rgba(255,255,255,0.3); font-size:0.75rem; border:none; text-align:center; font-style:italic; }
+.msg-name { font-size:0.7rem; color:rgba(255,255,255,0.35); margin-bottom:2px; }
+.msg-time { font-size:0.65rem; color:rgba(255,255,255,0.25); margin-top:3px; text-align:right; }
+.chat-input-row { display:flex; gap:8px; }
+.chat-input { flex:1; background:rgba(255,255,255,0.04); border:1px solid rgba(255,107,157,0.22); border-radius:12px; padding:10px 14px; color:white; font-family:'Quicksand',sans-serif; font-size:0.9rem; outline:none; transition:all 0.3s; }
+.chat-input:focus { border-color:var(--pink); background:rgba(255,107,157,0.06); }
+.chat-input::placeholder { color:rgba(255,255,255,0.2); }
+.send-btn { background:linear-gradient(135deg,var(--pink),var(--purple)); border:none; border-radius:12px; width:44px; height:44px; cursor:pointer; font-size:1.1rem; transition:all 0.2s; flex-shrink:0; }
+.send-btn:active { transform:scale(0.93); }
+
+/* Loader */
+.loader { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,107,157,0.25); border-top-color:var(--pink); border-radius:50%; animation:spin 0.8s linear infinite; margin-right:7px; vertical-align:middle; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* Toast */
+.toast { position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-70px); background:rgba(16,16,36,0.95); border:1px solid var(--border); padding:10px 22px; border-radius:50px; font-size:0.85rem; font-weight:600; z-index:100; transition:transform 0.38s cubic-bezier(0.175,0.885,0.32,1.275); white-space:nowrap; backdrop-filter:blur(10px); }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+.hidden { display:none !important; }
+
+/* Hearts */
+.hearts { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.heart { position:absolute; opacity:0; animation:floatUp 6s ease-in infinite; }
+@keyframes floatUp { 0%{transform:translateY(110vh);opacity:0} 10%{opacity:0.5} 90%{opacity:0.15} 100%{transform:translateY(-10vh);opacity:0} }
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+  <div class="title">OX Game 💕</div>
+  <div class="subtitle">play & chat with your love ✨</div>
+
+  <!-- LOBBY -->
+  <div class="card" id="lobby">
+    <label class="label">Your Name</label>
+    <input type="text" id="myName" placeholder="မင်းနာမည်" maxlength="20">
+    <button class="btn btn-pink" onclick="createRoom()">🎮 Room အသစ် ဖန်တီး</button>
+    <div class="divider">သို့မဟုတ်</div>
+    <label class="label">Room Code</label>
+    <input type="text" id="roomInput" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;text-align:center;">
+    <button class="btn btn-blue" onclick="joinRoom()">🔗 Room ဝင်မယ်</button>
+  </div>
+
+  <!-- WAITING -->
+  <div class="card hidden" id="waiting">
+    <div class="room-badge">
+      <div class="room-label">💌 ဒီ Code ကို သူမဆီ ပို့ပေးပါ</div>
+      <div class="room-code" id="showCode">------</div>
+      <button class="copy-btn" onclick="copyLink()">📋 Link ကူးမယ်</button>
+      <div class="share-url" id="shareUrl"></div>
+    </div>
+    <div class="status s-wait"><span class="loader"></span>Player 2 စောင့်နေတယ်...</div>
+  </div>
+
+  <!-- GAME -->
+  <div class="hidden" id="gameArea">
+    <!-- Players -->
+    <div class="card" style="padding:16px 20px;">
+      <div class="players">
+        <div class="player px" id="pxDiv">
+          <div class="avatar">❤️</div>
+          <div class="pname" id="nameX">Player X</div>
+          <div class="psym">✕ X</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="player po" id="poDiv">
+          <div class="avatar">💙</div>
+          <div class="pname" id="nameO">Player O</div>
+          <div class="psym">○ O</div>
+        </div>
+      </div>
+      <div class="scores">
+        <div class="sc x"><span class="scn" id="sX">0</span>Win</div>
+        <div class="sc d"><span class="scn" id="sD">0</span>Draw</div>
+        <div class="sc o"><span class="scn" id="sO">0</span>Win</div>
+      </div>
+      <div class="status s-yours" id="statusBar">✨ မင်းအလှည့်!</div>
+      <div class="board" id="board">
+        <div class="cell" onclick="move(0)"></div><div class="cell" onclick="move(1)"></div><div class="cell" onclick="move(2)"></div>
+        <div class="cell" onclick="move(3)"></div><div class="cell" onclick="move(4)"></div><div class="cell" onclick="move(5)"></div>
+        <div class="cell" onclick="move(6)"></div><div class="cell" onclick="move(7)"></div><div class="cell" onclick="move(8)"></div>
+      </div>
+      <button class="btn btn-outline hidden" id="replayBtn" onclick="doReplay()">🔄 ထပ်ကစားမယ်</button>
+    </div>
+
+    <!-- CHAT -->
+    <div class="card chat-wrap">
+      <div class="chat-title"><span class="chat-dot"></span>Chat 💬</div>
+      <div class="messages" id="messages">
+        <div class="msg sys">Game စပြီ! ကစားရင်း chat လုပ်လို့ရတယ် 💕</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Message ပို့မယ်..." maxlength="200" onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="send-btn" onclick="sendMsg()">💌</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, update, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+// ════════════════════════════════════════════
+// 🔥 မင်းရဲ့ Firebase Config ဒီမှာ ထည့်
+// ════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyByWmq5K5tIvJlB-gm5GEVp4-XVb9eXG2I",
+  authDomain: "oxgame-c9ef0.firebaseapp.com",
+  databaseURL: "https://oxgame-c9ef0-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "oxgame-c9ef0",
+  storageBucket: "oxgame-c9ef0.firebasestorage.app",
+  messagingSenderId: "735163887068",
+  appId: "1:735163887068:web:ab601601510095e90a3319",
+  measurementId: "G-1MWYKXB5WB"
+};
+// ════════════════════════════════════════════
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let myName='', mySym='', roomCode='';
+let board=Array(9).fill(''), turn='X', scores={X:0,O:0,D:0}, over=false;
+
+// ── helpers ──────────────────────────────────
+const $=id=>document.getElementById(id);
+const show=id=>$(id).classList.remove('hidden');
+const hide=id=>$(id).classList.add('hidden');
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function genCode(){return Math.random().toString(36).substring(2,8).toUpperCase();}
+function now(){const d=new Date();return d.getHours()+':'+(d.getMinutes()+'').padStart(2,'0');}
+
+// ── floating hearts ───────────────────────────
+const emojis=['❤️','💕','💗','💓','✨','💖','🌸'];
+setInterval(()=>{
+  const h=document.createElement('div');
+  h.className='heart';
+  h.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+  h.style.cssText=`left:${Math.random()*100}vw;animation-duration:${4+Math.random()*4}s;animation-delay:${Math.random()*2}s;font-size:${14+Math.random()*14}px`;
+  $('hearts').appendChild(h);
+  setTimeout(()=>h.remove(),8000);
+},900);
+
+// ── Create Room ───────────────────────────────
+window.createRoom=async()=>{
+  myName=$('myName').value.trim()||'Player 1';
+  mySym='X'; roomCode=genCode();
+  await set(ref(db,`games/${roomCode}`),{
+    players:{X:{name:myName},O:{name:'',joined:false}},
+    board:Array(9).fill(''), turn:'X', gameOver:false,
+    scores:{X:0,O:0,D:0}, replay:{X:false,O:false}, status:'waiting'
+  });
+  hide('lobby'); show('waiting');
+  $('showCode').textContent=roomCode;
+  const url=`${location.origin}${location.pathname}?r=${roomCode}`;
+  $('shareUrl').textContent=url;
+  listenGame();
+};
+
+// ── Join Room ─────────────────────────────────
+window.joinRoom=async()=>{
+  myName=$('myName').value.trim()||'Player 2';
+  const code=$('roomInput').value.trim().toUpperCase();
+  if(!code){toast('⚠️ Room code ထည့်ပါ!');return;}
+  const snap=await get(ref(db,`games/${code}`));
+  if(!snap.exists()){toast('❌ Room မတွေ့ဘူး!');return;}
+  const d=snap.val();
+  if(d.players.O&&d.players.O.joined){toast('❌ Room ပြည့်နေပြီ!');return;}
+  mySym='O'; roomCode=code;
+  await update(ref(db,`games/${code}/players/O`),{name:myName,joined:true});
+  await update(ref(db,`games/${code}`),{status:'playing'});
+  hide('lobby'); show('gameArea');
+  listenGame(); listenChat();
+  sysMsg(`${myName} game ဝင်ပြီ 🎮`);
+};
+
+// ── Copy Link ─────────────────────────────────
+window.copyLink=()=>{
+  navigator.clipboard.writeText($('shareUrl').textContent).then(()=>toast('✅ Link ကူးပြီ! သူမကိုပို့ 💕'));
+};
+
+// ── Firebase Listener ─────────────────────────
+function listenGame(){
+  onValue(ref(db,`games/${roomCode}`),snap=>{
+    if(!snap.exists())return;
+    const d=snap.val();
+    if(d.status==='playing'&&$('waiting').offsetParent!==null){
+      hide('waiting'); show('gameArea');
+      listenChat();
+      sysMsg(`${d.players.O.name} game ဝင်ပြီ 🎮`);
+    }
+    if(d.players.X) $('nameX').textContent=d.players.X.name;
+    if(d.players.O&&d.players.O.joined) $('nameO').textContent=d.players.O.name;
+    board=d.board||Array(9).fill('');
+    turn=d.turn||'X'; scores=d.scores||{X:0,O:0,D:0}; over=d.gameOver||false;
+    renderBoard(); updateScores(); updateStatus(); updatePlayers();
+    if(d.replay&&d.replay.X&&d.replay.O) resetBoard();
+  });
+}
+
+// ── Move ─────────────────────────────────────
+window.move=async idx=>{
+  if(over||board[idx]!==''||turn!==mySym){
+    if(turn!==mySym&&!over) toast('⏳ သူမရဲ့ အလှည့်!');
+    return;
+  }
+  board[idx]=mySym;
+  const winner=checkWin(board);
+  const draw=!winner&&board.every(c=>c!=='');
+  let upd={board,turn:turn==='X'?'O':'X'};
+  if(winner){scores[winner]++;upd={...upd,scores,gameOver:true,winner};}
+  else if(draw){scores.D++;upd={...upd,scores,gameOver:true,winner:'D'};}
+  await update(ref(db,`games/${roomCode}`),upd);
+};
+
+// ── Replay ────────────────────────────────────
+window.doReplay=async()=>{
+  toast('⏳ သူမ ထပ်ကစားဖို့ စောင့်နေတယ်...');
+  await update(ref(db,`games/${roomCode}/replay`),{[mySym]:true});
+};
+async function resetBoard(){
+  await update(ref(db,`games/${roomCode}`),{
+    board:Array(9).fill(''),turn:'X',gameOver:false,winner:null,
+    'replay/X':false,'replay/O':false
+  });
+}
+
+// ── Win ───────────────────────────────────────
+function checkWin(b){
+  for(const[a,c,e]of WINS) if(b[a]&&b[a]===b[c]&&b[c]===b[e]) return b[a];
+  return null;
+}
+function getWinLine(b){
+  for(const line of WINS){const[a,c,e]=line;if(b[a]&&b[a]===b[c]&&b[c]===b[e])return line;}
+  return null;
+}
+
+// ── Render ────────────────────────────────────
+function renderBoard(){
+  const cells=document.querySelectorAll('.cell');
+  cells.forEach((c,i)=>{
+    c.className='cell';
+    if(board[i]==='X'){c.innerHTML='<span class="mark">❤️</span>';c.classList.add('taken','xc');}
+    else if(board[i]==='O'){c.innerHTML='<span class="mark">💙</span>';c.classList.add('taken','oc');}
+    else c.innerHTML='';
+  });
+  if(over){const line=getWinLine(board);if(line)line.forEach(i=>cells[i].classList.add('wc'));}
+}
+function updateScores(){$('sX').textContent=scores.X||0;$('sO').textContent=scores.O||0;$('sD').textContent=scores.D||0;}
+function updatePlayers(){
+  $('pxDiv').classList.toggle('active-p',turn==='X');
+  $('poDiv').classList.toggle('active-p',turn==='O');
+}
+function updateStatus(){
+  const bar=$('statusBar'); bar.className='status';
+  if(over){
+    const w=checkWin(board); const isDraw=!w&&board.every(c=>c!=='');
+    if(isDraw){bar.classList.add('s-draw');bar.textContent='🤝 Draw! Good game!';}
+    else if(w===mySym){bar.classList.add('s-win');bar.textContent='🎉 မင်း အနိုင်ရပြီ! 🎊';}
+    else{bar.classList.add('s-lose');bar.textContent='😢 မင်း ရှုံးပြီ...';}
+    show('replayBtn');
+  } else {
+    hide('replayBtn');
+    if(turn===mySym){bar.classList.add('s-yours');bar.textContent='✨ မင်းအလှည့်!';}
+    else{bar.classList.add('s-theirs');bar.textContent='⏳ သူမရဲ့ အလှည့်...';}
+  }
+}
+
+// ── CHAT ─────────────────────────────────────
+let lastMsgKey='';
+function listenChat(){
+  onValue(ref(db,`chats/${roomCode}`),snap=>{
+    if(!snap.exists())return;
+    const msgs=snap.val();
+    const box=$('messages');
+    box.innerHTML='<div class="msg sys">Game စပြီ! ကစားရင်း chat လုပ်လို့ရတယ် 💕</div>';
+    Object.values(msgs).forEach(m=>{
+      const div=document.createElement('div');
+      const mine=m.sym===mySym;
+      div.className='msg '+(m.sys?'sys':mine?'mine':'theirs');
+      if(!m.sys) div.innerHTML=`<div class="msg-name">${m.name}</div>${m.text}<div class="msg-time">${m.time}</div>`;
+      else div.textContent=m.text;
+      box.appendChild(div);
+    });
+    box.scrollTop=box.scrollHeight;
+  });
+}
+
+window.sendMsg=async()=>{
+  const inp=$('chatInput'); const txt=inp.value.trim();
+  if(!txt)return;
+  inp.value='';
+  await push(ref(db,`chats/${roomCode}`),{name:myName,text:txt,sym:mySym,time:now(),sys:false});
+};
+
+function sysMsg(text){
+  push(ref(db,`chats/${roomCode}`),{text,sys:true,time:now()});
+}
+
+// ── Auto join from URL ────────────────────────
+const p=new URLSearchParams(location.search).get('r');
+if(p){$('roomInput').value=p.toUpperCase();toast('💌 Room code တွေ့ပြီ! နာမည်ထည့်ပြီး ဝင်ပါ');}
+</script>
+</body>
+</html>
