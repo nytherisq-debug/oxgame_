@@ -271,7 +271,7 @@ window.createRoom=async()=>{
   mySym='X'; roomCode=genCode();
   await set(ref(db,`games/${roomCode}`),{
     players:{X:{name:myName},O:{name:'',joined:false}},
-    board:Array(9).fill(''), turn:'X', gameOver:false,
+    board:Array(9).fill(''), turn:'X', turn_starter:'X', gameOver:false, round:0,
     scores:{X:0,O:0,D:0}, replay:{X:false,O:false}, status:'waiting'
   });
   hide('lobby'); show('waiting');
@@ -343,9 +343,21 @@ window.doReplay=async()=>{
   await update(ref(db,`games/${roomCode}/replay`),{[mySym]:true});
 };
 async function resetBoard(){
+  // ပွဲပြီးတိုင်း အနိုင်ရတဲ့သူ နောက်မှစ — ရှုံးသူ အရင်စမယ်
+  const snap = await get(ref(db,`games/${roomCode}`));
+  const d = snap.val();
+  const lastWinner = d.winner||null;
+  const lastStarter = d.turn_starter||'X';
+  let nextStarter;
+  if(lastWinner==='X') nextStarter='O';       // X အနိုင် → O အရင်စ
+  else if(lastWinner==='O') nextStarter='X';  // O အနိုင် → X အရင်စ
+  else nextStarter = lastStarter==='X'?'O':'X'; // Draw → တစ်လှည့်စီ
+  const round = (d.round||0)+1;
   await update(ref(db,`games/${roomCode}`),{
-    board:Array(9).fill(''),turn:'X',gameOver:false,winner:null,
-    'replay/X':false,'replay/O':false
+    board:Array(9).fill(''),turn:nextStarter,turn_starter:nextStarter,
+    gameOver:false,winner:null,
+    'replay/X':false,'replay/O':false,
+    round:round
   });
 }
 
